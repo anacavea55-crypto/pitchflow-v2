@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PitchFlow v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0A1118;
+      --surface: #1b2a4a;
+      --surface-light: #22355c;
+      --accent: #c9a227;
+      --text: #f4f6f9;
+      --muted: #b0bdd1;
+      --danger: #e05d5d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(201, 162, 39, 0.35);
+    }
+
+    h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.5rem;
+      color: var(--text);
+      letter-spacing: 0.5px;
+    }
+
+    h1 span { color: var(--accent); }
+
+    h2 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.15rem;
+      margin-bottom: 0.75rem;
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(201, 162, 39, 0.25);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+    }
+
+    textarea { resize: vertical; min-height: 90px; }
+
+    .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+    button {
+      padding: 0.7rem 1.25rem;
+      border-radius: 8px;
+      border: none;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.9; }
+
+    .btn-primary { background: var(--accent); color: #0A1118; }
+    .btn-secondary { background: var(--surface-light); color: var(--text); border: 1px solid rgba(255,255,255,0.2); }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 0.4rem 0.75rem; font-size: 0.8rem; }
+
+    .status { font-size: 0.85rem; margin-top: 0.75rem; color: var(--muted); }
+    .status.error { color: var(--danger); }
+    .status.ok { color: #6ee7b7; }
+
+    .hidden { display: none; }
+
+    .vault-item {
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .vault-original { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .vault-text { font-size: 0.95rem; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>PitchFlow <span>v2</span></h1>
+      <button id="logoutBtn" class="btn-secondary hidden">Salir</button>
+    </header>
+
+    <!-- PANTALLA DE ACCESO -->
+    <section id="authSection" class="card">
+      <h2>Acceso</h2>
+      <label for="email">Correo electrónico</label>
+      <input id="email" type="email" placeholder="tu@correo.com" />
+      <label for="password">Contraseña</label>
+      <input id="password" type="password" placeholder="Mínimo 6 caracteres" />
+      <div class="btn-row">
+        <button id="loginBtn" class="btn-primary">Entrar</button>
+        <button id="signupBtn" class="btn-secondary">Crear cuenta</button>
+      </div>
+      <p id="authStatus" class="status"></p>
+    </section>
+
+    <!-- APP PRINCIPAL -->
+    <main id="appSection" class="hidden">
+      <section class="card">
+        <h2>Authority Frame (A2–B1)</h2>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem;">
+          Escribí tu idea en inglés. Cuando conectemos el Worker de Cloudflare, se reformulará automáticamente a nivel A2–B1.
+        </p>
+        <label for="originalInput">Tu frase original (opcional)</label>
+        <textarea id="originalInput" placeholder="Ej: Sorry for bothering you, maybe we can talk tomorrow..."></textarea>
+
+        <label for="rewrittenInput">Frase clara para guardar</label>
+        <textarea id="rewrittenInput" placeholder="Ej: Can we talk tomorrow at 10 AM?"></textarea>
+
+        <div class="btn-row">
+          <button id="rewriteBtn" class="btn-secondary">Reformular (A2–B1)</button>
+          <button id="saveVaultBtn" class="btn-primary">Guardar en mi bóveda</button>
+        </div>
+        <p id="appStatus" class="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>Mi Bóveda</h2>
+        <div id="vaultList">
+          <p class="status">Todavía no tenés frases guardadas.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    import { CONFIG } from './js/config.js';
+
+    const supabase = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+
+    const authSection = document.getElementById('authSection');
+    const appSection = document.getElementById('appSection');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const authStatus = document.getElementById('authStatus');
+    const appStatus = document.getElementById('appStatus');
+    const vaultList = document.getElementById('vaultList');
+
+    let currentUser = null;
+
+    function setStatus(el, msg, type = '') {
+      el.textContent = msg;
+      el.className = `status ${type}`;
+    }
+
+    async function updateUI(session) {
+      currentUser = session?.user || null;
+      if (currentUser) {
+        authSection.classList.add('hidden');
+        appSection.classList.remove('hidden');
+        logoutBtn.classList.remove('hidden');
+        await loadVault();
+      } else {
+        authSection.classList.remove('hidden');
+        appSection.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+      }
+    }
+
+    // Sesión inicial y cambios
+    const { data: { session } } = await supabase.auth.getSession();
+    await updateUI(session);
+    supabase.auth.onAuthStateChange((_event, session) => updateUI(session));
+
+    // Login
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      setStatus(authStatus, 'Entrando...');
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) setStatus(authStatus, error.message, 'error');
+      else setStatus(authStatus, '', '');
+    });
+
+    // Registro
+    document.getElementById('signupBtn').addEventListener('click', async () => {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      setStatus(authStatus, 'Creando cuenta...');
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) setStatus(authStatus, error.message, 'error');
+      else setStatus(authStatus, 'Cuenta creada. Si Supabase pide confirmación, revisá tu correo.', 'ok');
+    });
+
+    // Salir
+    logoutBtn.addEventListener('click', async () => {
+      await supabase.auth.signOut();
+    });
+
+    // Reformular (con Worker de Cloudflare cuando esté conectado)
+    document.getElementById('rewriteBtn').addEventListener('click', async () => {
+      if (!CONFIG.WORKER_URL) {
+        setStatus(appStatus, 'El Worker de Cloudflare todavía no está conectado. Podés escribir y guardar tu frase igual.', 'error');
+        return;
+      }
+      const text = document.getElementById('originalInput').value.trim();
+      if (!text) return setStatus(appStatus, 'Escribí primero tu frase original.', 'error');
+
+      setStatus(appStatus, 'Reformulando a A2–B1...');
+      try {
+        const res = await fetch(CONFIG.WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, level: CONFIG.LEVEL_CEILING })
+        });
+        const data = await res.json();
+        document.getElementById('rewrittenInput').value = data.result || '';
+        setStatus(appStatus, 'Lista.', 'ok');
+      } catch (err) {
+        setStatus(appStatus, 'Error al conectar con el Worker.', 'error');
+      }
+    });
+
+    // Guardar en phrase_vault
+    document.getElementById('saveVaultBtn').addEventListener('click', async () => {
+      const original_text = document.getElementById('originalInput').value.trim();
+      const rewritten_text = document.getElementById('rewrittenInput').value.trim();
+      if (!rewritten_text) return setStatus(appStatus, 'Escribí la frase que querés guardar.', 'error');
+
+      const { error } = await supabase.from('phrase_vault').insert({
+        user_id: currentUser.id,
+        original_text: original_text || null,
+        rewritten_text
+      });
+
+      if (error) {
+        setStatus(appStatus, error.message, 'error');
+      } else {
+        document.getElementById('originalInput').value = '';
+        document.getElementById('rewrittenInput').value = '';
+        setStatus(appStatus, 'Guardada en tu bóveda.', 'ok');
+        await loadVault();
+      }
+    });
+
+    // Cargar phrase_vault
+    async function loadVault() {
+      const { data, error } = await supabase
+        .from('phrase_vault')
+        .select('id, original_text, rewritten_text, created_at')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        vaultList.innerHTML = `<p class="status error">Error al cargar: ${error.message}</p>`;
+        return;
+      }
+
+      if (!data.length) {
+        vaultList.innerHTML = `<p class="status">Todavía no tenés frases guardadas.</p>`;
+        return;
+      }
+
+      vaultList.innerHTML = '';
+      data.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'vault-item';
+        div.innerHTML = `
+          <div>
+            ${item.original_text ? `<div class="vault-original">${escapeHtml(item.original_text)}</div>` : ''}
+            <div class="vault-text">${escapeHtml(item.rewritten_text)}</div>
+          </div>
+          <button class="btn-danger" data-id="${item.id}">Borrar</button>
+        `;
+        div.querySelector('button').addEventListener('click', async () => {
+          await supabase.from('phrase_vault').delete().eq('id', item.id);
+          await loadVault();
+        });
+        vaultList.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
