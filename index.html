@@ -262,7 +262,7 @@
           body: JSON.stringify({ text, level: CONFIG.LEVEL_CEILING })
         });
         const data = await res.json();
-        document.getElementById('rewrittenInput').value = data.result || '';
+       document.getElementById('rewrittenInput').value = data.rewritten || data.result || '';
         setStatus(appStatus, 'Lista.', 'ok');
       } catch (err) {
         setStatus(appStatus, 'Error al conectar con el Worker.', 'error');
